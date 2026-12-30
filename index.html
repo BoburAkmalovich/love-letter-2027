@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Для тебя — с любовью</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Marck+Script&family=Montserrat:wght@400;500;600&display=swap');
+    :root { --ink:#ffd9df; --rose:#e62e55; --cream:#fff9f4; --gold:#d09b60; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; color:var(--ink); background:radial-gradient(circle at 50% 38%,#50121f 0,#190912 42%,#050307 100%); font-family:Montserrat,sans-serif; }
+    .scene { min-height:100vh; display:grid; place-items:center; position:relative; isolation:isolate; padding:24px; }
+    .glow { position:absolute; width:65vmin; height:65vmin; border-radius:50%; background:#b11639; filter:blur(75px); opacity:.28; z-index:-1; }
+    .letter-wrap { width:min(560px,92vw); text-align:center; transition:.9s cubic-bezier(.2,.8,.2,1); }
+    .eyebrow { text-transform:uppercase; letter-spacing:.35em; font-size:10px; color:#a55f70; margin-bottom:18px; }
+    h1 { font:600 clamp(38px,8vw,64px)/.9 'Cormorant Garamond',serif; margin:0 0 28px; }
+    .envelope { width:min(400px,76vw); aspect-ratio:1.45; margin:auto; position:relative; cursor:pointer; filter:drop-shadow(0 25px 18px #9d4d6333); transition:transform .3s; }
+    .envelope:hover { transform:translateY(-7px) rotate(-1deg); }
+    .env-body { position:absolute; inset:0; background:linear-gradient(135deg,#f5b5c2,#e88da3); border-radius:9px; overflow:hidden; }
+    .env-body:before,.env-body:after { content:""; position:absolute; width:72%; height:100%; background:#f3aabd; top:0; }
+    .env-body:before { left:-12%; transform:skewX(39deg); } .env-body:after { right:-12%; transform:skewX(-39deg); }
+    .flap { position:absolute; z-index:3; top:0; left:0; width:100%; height:61%; background:#f9c5ce; clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top; transition:transform 1s ease; filter:drop-shadow(0 2px 2px #9d4d6340); }
+    .seal { position:absolute; z-index:4; top:43%; left:50%; transform:translate(-50%,-50%); width:64px; height:64px; display:grid; place-items:center; border-radius:50%; color:#fff; font-size:28px; background:var(--rose); box-shadow:0 5px 12px #9d3f5b66; transition:.7s; }
+    .hint { margin-top:24px; font-size:12px; letter-spacing:.12em; color:#9d6370; }
+    .love { display:none; position:fixed; inset:0; width:100vw; height:100vh; text-align:center; animation:appear 1.2s ease forwards; }
+    .love.show { display:block; }
+    .letter-wrap.open { display:none; }
+    .heart { position:relative; width:100vw; height:100vh; margin:0; perspective:520px; perspective-origin:50% 45%; cursor:pointer; touch-action:none; }
+    .heart:active { cursor:grabbing; }
+    .heart-core { position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(-22deg) rotateY(-48deg) scale(.9); transition:transform .12s linear; }
+    .heart-core { display:none; }
+    .love.forming .heart-core { animation:heartForm 2.9s cubic-bezier(.2,.9,.2,1) both; }
+    .heart-core:before,.heart-core:after { content:none; }
+    .words { position:absolute; inset:1% 1% 6%; z-index:2; transform-style:preserve-3d; filter:drop-shadow(0 0 16px #ff285a) drop-shadow(0 0 34px #d80b42); }
+    #volumeCanvas { position:absolute; inset:0; width:100%; height:100%; z-index:4; filter:drop-shadow(0 0 12px #ff285a) drop-shadow(0 0 30px #d80b42); touch-action:none; }
+    .word { position:absolute; color:#ff6680; font:500 clamp(10px,1.2vw,19px) 'Cormorant Garamond',serif; text-shadow:0 0 5px #ff173f,0 0 13px #ff365e99; white-space:nowrap; user-select:none; opacity:0; cursor:grab; animation:wordGather 2.7s var(--delay) cubic-bezier(.12,.8,.2,1) forwards; }
+    .word:active { cursor:grabbing; color:#fff0f3; text-shadow:0 0 14px #ff315a; z-index:10; }
+    .word:nth-child(3n){color:#ff8899}.word:nth-child(5n){color:#ffbdc8}.word:nth-child(7n){font-family:'Marck Script',cursive}
+    .word:nth-child(2n){font-family:'Marck Script',cursive;font-size:clamp(20px,3.7vw,31px);animation-delay:-1s}.word:nth-child(3n){opacity:.86;font-size:clamp(14px,2.6vw,21px);animation-delay:-2s}
+    .date { display:none; }
+    .signature { margin-top:-8px; font:32px 'Marck Script',cursive; color:#a83351; }
+    .music { position:fixed; right:18px; top:18px; border:0; background:#5e1027cc; color:#ffd9df; border-radius:30px; padding:11px 15px; cursor:pointer; font-size:12px; backdrop-filter:blur(8px); }
+    .controls { position:fixed; bottom:34px; left:50%; transform:translateX(-50%); width:min(90vw,720px); text-align:center; color:#e394a3; font-size:13px; letter-spacing:.08em; z-index:5; text-shadow:0 0 8px #650c24; }
+    .love > .eyebrow { position:fixed; top:24px; left:50%; transform:translateX(-50%); width:90vw; font-size:16px; letter-spacing:.18em; color:#ffb4c1; z-index:6; text-shadow:0 0 12px #ff285a; }
+    .controls { font-size:16px; color:#ffb4c1; text-shadow:0 0 12px #ff285a; }
+    .petal { position:fixed; top:-20px; color:#d75876aa; animation:fall linear infinite; z-index:-1; }
+    @keyframes appear { from{opacity:0;transform:scale(.7)} to{opacity:1;transform:scale(1)} } @keyframes wordGather { 0%{opacity:0;filter:blur(8px)} 55%{opacity:.7;filter:blur(2px)} 100%{opacity:var(--final-opacity,.8);filter:blur(0)} } @keyframes heartForm { 0%{transform:rotateX(-8deg) rotateY(-18deg) scale(.12);filter:brightness(1.8) blur(10px)} 55%{transform:rotateX(-8deg) rotateY(-18deg) scale(1.08);filter:brightness(1.25) blur(1px)} 100%{transform:rotateX(-8deg) rotateY(-18deg) scale(.9);filter:brightness(1) blur(0)} } @keyframes fall {to{transform:translateY(110vh) rotate(360deg)}}
+    @media(max-height:650px){.heart{height:88vh}.date{bottom:3%}}
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <div class="glow"></div><div class="petal" style="left:8%;animation-duration:12s">♡</div><div class="petal" style="left:28%;animation-duration:16s;animation-delay:-5s">✦</div><div class="petal" style="left:76%;animation-duration:13s;animation-delay:-8s">♡</div><div class="petal" style="left:91%;animation-duration:18s;animation-delay:-2s">✦</div>
+    <section class="letter-wrap" id="letter"><div class="eyebrow">sen uchun kichik maktub</div><h1>Senga aytadigan<br>gapim bor…</h1><div class="envelope" id="open"><div class="env-body"></div><div class="flap"></div><div class="seal">♥</div></div><div class="hint">maktubni bos</div></section>
+    <section class="love" id="love"><div class="eyebrow">yuragimdagi barcha so‘zlar</div><div class="heart" id="heart"><canvas id="volumeCanvas"></canvas><div class="heart-core" id="heartCore"><div class="words" id="words"></div></div><div class="date">uchrashuvimiz · 14.02.2026</div></div><div class="controls">Senga syurpriz bor, shu so‘zlarni orasidan topasan</div></section>
+    <button class="music" id="music" hidden>♫ музыка</button>
+    <audio id="song" src="cars-outside.mp3" preload="auto"></audio>
+  </main>
+  <script>
+    const open=document.querySelector('#open'), letter=document.querySelector('#letter'), love=document.querySelector('#love'), music=document.querySelector('#music');
+    const wordsBox=document.querySelector('#words'), heart=document.querySelector('#heart'), core=document.querySelector('#heartCore');
+    const phrases=['أحبك','أنت حبي','حبيبي','Seni sevaman','Yuragim seniki','Sen mening baxtimsan','Men seni tanlayman','люблю тебя','ты моё счастье','я рядом','моя любовь','навсегда','ты моё чудо','я выбираю тебя','I love you','my love','you are my happiness','forever yours','je t’aime','mon amour','tu es mon bonheur','pour toujours'];
+    for(let i=0;i<1199;i++){const s=document.createElement('span');s.className='word';s.textContent=phrases[i%phrases.length];let t=Math.random()*Math.PI*2, radius=Math.pow(Math.random(),.48), hx=16*Math.sin(t)**3, hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);let x=50+(hx/18)*radius*45, y=49-(hy/17)*radius*42;let bulge=Math.sqrt(Math.max(.05,1-radius*radius)),z=Math.round((Math.random()-.5)*760*bulge);s.style.left=x+'%';s.style.top=y+'%';s.style.fontSize=(10+Math.random()*13).toFixed(1)+'px';s.style.setProperty('--delay',(Math.random()*2.15).toFixed(2)+'s');s.style.setProperty('--final-opacity',(.42+Math.random()*.58).toFixed(2));s.style.transform=`translate3d(0,0,${z}px) rotate(${Math.round((Math.random()-.5)*18)}deg) scale(${.65+Math.random()*.75})`;wordsBox.appendChild(s);let wordDrag=false,wx=0,wy=0;s.addEventListener('pointerdown',e=>{e.stopPropagation();wordDrag=true;wx=e.clientX;wy=e.clientY;s.setPointerCapture(e.pointerId)});s.addEventListener('pointermove',e=>{if(!wordDrag)return;const rect=wordsBox.getBoundingClientRect();x+=((e.clientX-wx)/rect.width)*100;y+=((e.clientY-wy)/rect.height)*100;s.style.left=x+'%';s.style.top=y+'%';wx=e.clientX;wy=e.clientY});s.addEventListener('pointerup',()=>wordDrag=false);}
+    const secret=document.createElement('span');secret.className='word';secret.textContent='uchrashuvimiz · 14.02.2026';secret.style.left='50%';secret.style.top='50%';secret.style.setProperty('--delay','1.4s');secret.style.setProperty('--final-opacity','.9');secret.style.transform='translate3d(0,0,260px) scale(1.1)';wordsBox.appendChild(secret);
+    let rotX=-22,rotY=-48,zoom=.9,drag=false,px=0,py=0;
+    function render(){core.style.transform=`rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${zoom})`;}
+    heart.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;heart.setPointerCapture(e.pointerId)});heart.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-px)*.35;rotX-=(e.clientY-py)*.35;px=e.clientX;py=e.clientY;render()});heart.addEventListener('pointerup',()=>drag=false);heart.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(1.7,zoom-e.deltaY*.001));render()},{passive:false});heart.addEventListener('dblclick',()=>{rotX=-22;rotY=-48;zoom=.9;render()});
+    const canvas=document.querySelector('#volumeCanvas'),ctx=canvas.getContext('2d'),volumeWords=[]; let cw=0,ch=0;
+    for(let i=0;i<380;i++){let t=Math.random()*Math.PI*2,r=Math.pow(Math.random(),.48),hx=16*Math.sin(t)**3,hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t),bulge=Math.sqrt(Math.max(.03,1-r*r));volumeWords.push({x:hx/16*r,y:-hy/16*r,z:(Math.random()-.5)*1.1*bulge,text:phrases[i%phrases.length],size:8+Math.random()*10,alpha:.28+Math.random()*.72,font:Math.random()>.82?'Marck Script':'Cormorant Garamond'});}
+    volumeWords.push({x:0,y:.05,z:.58,text:'uchrashuvimiz · 14.02.2026',size:17,alpha:1});
+    function resizeCanvas(){const d=Math.min(devicePixelRatio||1,1);cw=canvas.clientWidth;ch=canvas.clientHeight;canvas.width=cw*d;canvas.height=ch*d;ctx.setTransform(d,0,0,d,0,0);}
+    function drawVolume(){if(!cw)resizeCanvas();ctx.clearRect(0,0,cw,ch);const rx=rotX*Math.PI/180,ry=rotY*Math.PI/180,crx=Math.cos(rx),srx=Math.sin(rx),cry=Math.cos(ry),sry=Math.sin(ry),scale=Math.min(cw,ch)*.43*zoom;const projected=volumeWords.map(w=>{let x=w.x*scale,y=w.y*scale,z=w.z*scale;let x1=x*cry+z*sry,z1=-x*sry+z*cry;let y1=y*crx-z1*srx,z2=y*srx+z1*crx;let p=520/(520+z2);return{X:cw/2+x1*p,Y:ch*.47+y1*p,Z:z2,text:w.text,size:w.size*p,alpha:w.alpha*Math.max(.22,Math.min(1.2,p)),font:w.font};}).sort((a,b)=>a.Z-b.Z);ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowBlur=0;for(const w of projected){ctx.font=`${Math.max(6,w.size)}px ${w.font}`;ctx.fillStyle=`rgba(255,${Math.round(55+120*w.alpha)},${Math.round(90+110*w.alpha)},${Math.min(1,w.alpha)})`;ctx.fillText(w.text,w.X,w.Y);}}
+    resizeCanvas();window.addEventListener('resize',()=>{resizeCanvas();drawVolume()});canvas.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;rotY+=(e.clientX-px)*.35;rotX-=(e.clientY-py)*.35;px=e.clientX;py=e.clientY;drawVolume()});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(1.7,zoom-e.deltaY*.001));drawVolume();},{passive:false});drawVolume();
+    const audio=document.querySelector('#song'); let playing=false;
+    function melody(){ audio.volume=.65; audio.loop=true; audio.play().then(()=>{playing=true;music.textContent='♫ играет';}).catch(()=>{music.textContent='♫ нажми для музыки';}); }
+    open.addEventListener('click',()=>{ letter.classList.add('open'); love.classList.add('show','forming'); music.hidden=false; melody(); setTimeout(()=>{resizeCanvas();drawVolume();love.classList.remove('forming')},3200); });
+    music.addEventListener('click',()=>{ if(playing){audio.pause();music.textContent='♫ музыка';}else{audio.play();music.textContent='♫ играет';} playing=!playing; });
+    const floatWords=[]; let floatMode=false, grabbed=null, gx=0, gy=0, gathered=false;
+    for(let i=0;i<170;i++)floatWords.push({text:phrases[i%phrases.length],x:Math.random()*innerWidth,y:80+Math.random()*(innerHeight-140),vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,size:14+Math.random()*16,alpha:.45+Math.random()*.55});
+    floatWords.push({text:'uchrashuvimiz · 20 yanvar 2027',x:innerWidth*.5,y:innerHeight*.5,vx:0,vy:0,size:19,alpha:.78,secret:true});
+    function floatResize(){canvas.style.position='fixed';canvas.style.inset='0';canvas.style.width='100vw';canvas.style.height='100vh';canvas.width=innerWidth;canvas.height=innerHeight;cw=innerWidth;ch=innerHeight;}
+    function drawFloat(){ctx.clearRect(0,0,cw,ch);for(const w of floatWords){if(!gathered&&!grabbed){w.x+=w.vx;w.y+=w.vy;if(w.x<-100)w.x=cw+100;if(w.x>cw+100)w.x=-100;if(w.y<40)w.y=ch-40;if(w.y>ch-20)w.y=40;}ctx.font=`${w.size}px Cormorant Garamond`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=`rgba(255,145,165,${w.alpha})`;ctx.shadowBlur=5;ctx.fillText(w.text,w.x,w.y);}if(floatMode&&!gathered)requestAnimationFrame(drawFloat);}
+    function collectHeart(){gathered=true;const cx=cw/2,cy=ch*.46;floatWords.forEach((w,i)=>{const t=(i/floatWords.length)*Math.PI*2,r=.25+Math.sqrt(i/floatWords.length)*.7,hx=16*Math.sin(t)**3,hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);w.tx=cx+hx*r*22;w.ty=cy-hy*r*19;});let start=performance.now();function step(now){let q=Math.min(1,(now-start)/1800),e=1-Math.pow(1-q,3);ctx.clearRect(0,0,cw,ch);for(const w of floatWords){w.x+=(w.tx-w.x)*e*.08;w.y+=(w.ty-w.y)*e*.08;ctx.font=`${w.size}px ${w.secret?'Marck Script':'Cormorant Garamond'}`;ctx.textAlign='center';ctx.fillStyle='rgba(255,145,165,.9)';ctx.fillText(w.text,w.x,w.y);}if(q<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
+    function floatPoint(e){for(let i=floatWords.length-1;i>=0;i--){const w=floatWords[i];ctx.font=`${w.size}px Cormorant Garamond`;const box=ctx.measureText(w.text).width/2;if(e.clientX>=w.x-box-8&&e.clientX<=w.x+box+8&&e.clientY>=w.y-w.size&&e.clientY<=w.y+w.size)return w;}return null;}
+    canvas.addEventListener('pointerdown',e=>{e.stopImmediatePropagation();if(!floatMode)return;const clicked=floatPoint(e);if(clicked&&clicked.text.startsWith('uchrashuvimiz'))collectHeart();});
+    open.addEventListener('click',()=>{floatMode=true;floatResize();drawFloat();});window.addEventListener('resize',()=>{if(floatMode)floatResize()});
+  </script>
+</body>
+</html>
